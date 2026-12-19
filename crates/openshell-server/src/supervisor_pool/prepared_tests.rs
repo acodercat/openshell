@@ -94,13 +94,16 @@ async fn authorize_preparation(fixture: &Fixture, request: &PreparationRequest) 
         auth_epoch: Some(request.auth_epoch),
     });
     assert!(
-        pool.update_warm_pool(WarmPoolUpdate {
-            finish_drain: false,
-            workspace: request.workspace.clone(),
-            pool_id: request.pool_id.clone(),
-            expected_version,
-            state,
-        })
+        pool.update_warm_pool(
+            WarmPoolUpdate {
+                finish_drain: false,
+                workspace: request.workspace.clone(),
+                pool_id: request.pool_id.clone(),
+                expected_version,
+                state,
+            },
+            openshell_supervisor_control::warm_pool::Leadership::Sole,
+        )
         .await
         .unwrap()
     );
@@ -2144,13 +2147,16 @@ async fn a_journal_retirement_fences_a_staged_claim() {
         .unwrap();
     snapshot.state.entries[0].retiring = true;
     assert!(
-        pool.update_warm_pool(WarmPoolUpdate {
-            workspace: "default".into(),
-            pool_id: prepared.pool_id,
-            state: snapshot.state,
-            expected_version: Some(snapshot.resource_version),
-            finish_drain: false,
-        })
+        pool.update_warm_pool(
+            WarmPoolUpdate {
+                workspace: "default".into(),
+                pool_id: prepared.pool_id,
+                state: snapshot.state,
+                expected_version: Some(snapshot.resource_version),
+                finish_drain: false,
+            },
+            openshell_supervisor_control::warm_pool::Leadership::Sole,
+        )
         .await
         .unwrap()
     );
@@ -2264,13 +2270,16 @@ async fn remove_preparation_intent(pool: &SupervisorPool, prepared: &Preparation
         .entries
         .retain(|entry| entry.session_id != prepared.registration.runtime_descriptor.session_id);
     assert!(
-        pool.update_warm_pool(WarmPoolUpdate {
-            finish_drain: false,
-            workspace: prepared.workspace.clone(),
-            pool_id: prepared.pool_id.clone(),
-            expected_version: Some(snapshot.resource_version),
-            state: snapshot.state,
-        })
+        pool.update_warm_pool(
+            WarmPoolUpdate {
+                finish_drain: false,
+                workspace: prepared.workspace.clone(),
+                pool_id: prepared.pool_id.clone(),
+                expected_version: Some(snapshot.resource_version),
+                state: snapshot.state,
+            },
+            openshell_supervisor_control::warm_pool::Leadership::Sole,
+        )
         .await
         .unwrap()
     );
@@ -2589,13 +2598,16 @@ async fn activated_and_retired_sessions_detach_without_physical_inventory() {
                 .await
                 .unwrap()
                 .unwrap();
-            pool.update_warm_pool(openshell_supervisor_control::warm_pool::WarmPoolUpdate {
-                finish_drain: false,
-                workspace: "default".into(),
-                pool_id: "test-pool".into(),
-                expected_version: Some(snapshot.resource_version),
-                state: snapshot.state,
-            })
+            pool.update_warm_pool(
+                openshell_supervisor_control::warm_pool::WarmPoolUpdate {
+                    finish_drain: false,
+                    workspace: "default".into(),
+                    pool_id: "test-pool".into(),
+                    expected_version: Some(snapshot.resource_version),
+                    state: snapshot.state,
+                },
+                openshell_supervisor_control::warm_pool::Leadership::Sole,
+            )
             .await
             .unwrap();
         };
